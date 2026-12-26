@@ -8,14 +8,14 @@
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const morph = fn => document.startViewTransition && !calm.matches ? document.startViewTransition(fn) : (fn(), null);
 
-  function media(w, full) {
+  function media(w, full) {   // full: the big version inside the viewer
     if (/\.(mp4|webm)$/i.test(w.file)) {
       const v = el('video', { src: 'work/' + w.file, muted: !full, loop: true, playsInline: true, controls: full, preload: full ? 'auto' : 'metadata' });
       if (w.poster) v.poster = 'work/' + w.poster;
       if (!full) { v.tabIndex = -1; if (!calm.matches) watch.observe(v); }
       return v;
     }
-    return el('img', { src: 'work/' + w.file, alt: w.title || w.skill, loading: full ? 'eager' : 'lazy', decoding: 'async' });
+    return el('img', { src: 'work/' + w.file, alt: w.alt || w.title || w.skill, loading: full ? 'eager' : 'lazy', decoding: 'async' });
   }
   // Clips play only while they are on screen.
   const watch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .35 });
@@ -25,12 +25,14 @@
     watch.disconnect();
     $('grid').replaceChildren(...shown.map((w, n) => {
       const li = el('li');
-      // Wide and narrow alternate so each row reads 7 + 5, then 5 + 7. A lone last tile fills its row.
-      li.className = n === shown.length - 1 && n % 2 === 0 ? 'solo' : n % 4 === 0 || n % 4 === 3 ? 'wide' : '';
+      // Wide and narrow alternate so each row reads 7 + 5, then 5 + 7. With an odd count the first tile takes a whole row.
+      const m = n - shown.length % 2;
+      li.className = m < 0 ? 'solo' : m % 4 === 0 || m % 4 === 3 ? 'wide' : '';
       li.style.viewTransitionName = 'w' + w.i;
       let t;
       if (w.file) {
-        t = el('button', { className: 'tile', type: 'button' }, media(w), el('span', { textContent: w.title || w.skill }));
+        t = el('button', { className: 'tile', type: 'button' }, media(w), el('span', { textContent: w.title || w.skill }, ...(w.closeups ? [el('small', { textContent: ` ${w.closeups.length + 1} photos` })] : [])));
+        if (w.skill === 'Scripting') t.classList.add('code');
         t.onclick = () => show(w);
       } else {
         t = el('div', { className: 'tile plate' }, el('span', { textContent: w.skill }));
@@ -50,7 +52,11 @@
   const real = () => shown.filter(w => w.file);
   function fill(w) {
     open = real().indexOf(w);
-    $('stage').replaceChildren(media(w, true));
+    const views = [w, ...(w.closeups || []).map((file, n) => ({ file, alt: `${w.title}, close-up ${n + 1}` }))];
+    const thumbs = views.length < 2 ? [] : views.map((v, n) => el('button', { type: 'button', ariaLabel: n ? `Close-up ${n}` : 'Whole piece', onclick: () => look(n) }, el('img', { src: 'work/' + v.file, alt: '' })));
+    const look = n => { $('stage').replaceChildren(media(views[n], true)); if (!calm.matches) $('stage').querySelector('video')?.play().catch(() => {}); thumbs.forEach((b, k) => b.ariaCurrent = k === n ? 'true' : null); };
+    $('thumbs').replaceChildren(...thumbs);
+    look(0);
     $('box-t').textContent = w.title || w.skill;
     $('box-s').textContent = w.say || '';
     $('prev').hidden = $('next').hidden = real().length < 2;
@@ -61,7 +67,7 @@
   $('next').onclick = () => step(1);
   $('close').onclick = () => $('box').close();
   $('box').onclick = e => { if (e.target === $('box')) $('box').close(); };
-  $('box').onclose = () => { lenis?.start(); $('stage').replaceChildren(); };
+  $('box').onclose = () => { lenis?.start(); $('stage').replaceChildren(); $('thumbs').replaceChildren(); };
   $('box').onkeydown = e => { if (e.target.tagName !== 'VIDEO' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) step(e.key === 'ArrowLeft' ? -1 : 1); };
 
   $('links').append(...(window.CONTACT.length ? window.CONTACT.map(c => {
