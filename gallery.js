@@ -77,6 +77,6 @@
   const mark = new IntersectionObserver(es => es.forEach(e => {
     const a = nav.find(a => a.hash === '#' + e.target.id);
     e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
-  }), { rootMargin: '-50% 0px -50% 0px' });
+  }), { rootMargin: '-45% 0px -54% 0px' });
   nav.forEach(a => mark.observe(document.querySelector(a.hash)));
 }
