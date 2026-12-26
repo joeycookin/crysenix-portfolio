@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crysenix, Roblox developer</title>
+<meta name="claude:search" content="A Roblox developer portfolio with a live 3D scene. One pile of studded bricks builds a castle, then rebuilds itself into a code window, a shop menu, a portal and a running character as you scroll. Bright flat colour bands, heavy type, a gallery with filters, and a castle you can smash.">
+<meta name="description" content="Roblox portfolio: building, scripting, interface, effects and animation.">
+<meta name="theme-color" content="#ffc629">
+<meta property="og:title" content="Crysenix, Roblox developer">
+<meta property="og:description" content="Building, scripting, interface, effects and animation for Roblox games.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://joeycookin.github.io/crysenix-portfolio/">
+<meta property="og:image" content="https://joeycookin.github.io/crysenix-portfolio/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+
+<header>
+  <a class="brand" href="#top">Crysenix</a>
+  <nav aria-label="Main">
+    <a href="#skills">Skills</a>
+    <a href="#work">Work</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<canvas id="bricks" aria-hidden="true"></canvas>
+
+<main>
+  <section id="top" class="hero" data-shape="castle">
+    <div class="copy">
+      <h1>Crysenix builds Roblox games</h1>
+      <p>Building, scripting, interface, effects and animation.</p>
+      <div class="row">
+        <a class="btn" href="#work">See the work</a>
+        <button class="btn light" id="smash" type="button" hidden>Smash the castle</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="skills">
+    <section class="step sky" data-shape="layers">
+      <div class="copy">
+        <h2>Building</h2>
+        <p>Props, buildings and whole maps, modelled in Blender and put together in Studio.</p>
+      </div>
+    </section>
+    <section class="step paper" data-shape="code">
+      <div class="copy">
+        <h2>Scripting</h2>
+        <p>Game systems in Luau: rounds, shops, saved progress, and rules the server checks.</p>
+      </div>
+    </section>
+    <section class="step pink" data-shape="shop">
+      <div class="copy">
+        <h2>Interface</h2>
+        <p>Menus, shops and HUDs with big readable buttons that fit a phone and a monitor.</p>
+      </div>
+    </section>
+    <section class="step night" data-shape="portal">
+      <div class="copy">
+        <h2>Effects</h2>
+        <p>Impacts, slashes, auras and portals, timed so every hit feels like a hit.</p>
+      </div>
+    </section>
+    <section class="step orange" data-shape="run">
+      <div class="copy">
+        <h2>Animation</h2>
+        <p>Runs, attacks and emotes with weight in them, on R6, R15 and custom rigs.</p>
+      </div>
+    </section>
+  </div>
+
+  <section id="work" class="work" aria-labelledby="work-h">
+    <div class="work-head">
+      <h2 id="work-h">Work</h2>
+      <div class="filters" id="filters" role="group" aria-label="Filter work by skill"></div>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <p class="note" id="note" hidden>New pieces are being added to the empty plates.</p>
+    <noscript><p class="note">Turn on JavaScript to see the gallery.</p></noscript>
+  </section>
+
+  <section id="contact" class="contact" data-shape="wave">
+    <div class="copy">
+      <h2>Need something built?</h2>
+      <div id="links"></div>
+    </div>
+    <footer>Crysenix. Not affiliated with Roblox Corporation.</footer>
+  </section>
+</main>
+
+<dialog id="box" aria-labelledby="box-t">
+  <div class="stage" id="stage"></div>
+  <div class="bar">
+    <div><h3 id="box-t"></h3><p id="box-s"></p></div>
+    <div class="row">
+      <button class="btn light" id="prev" type="button">Previous</button>
+      <button class="btn light" id="next" type="button">Next</button>
+      <button class="btn" id="close" type="button">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="work.js"></script>
+<script src="gallery.js"></script>
+<script type="module" src="bricks.js"></script>
+</body>
+</html>
