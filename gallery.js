@@ -2,8 +2,6 @@
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const COLORS = { Building: '#1f4fd6', Scripting: '#123a9c', Interface: '#2c6cf0', Effects: '#0d2870', Animation: '#1a5fc4' };
-  // Wheel and menu scrolling glide. Touch and keyboard stay native, and reduced motion turns it off.
-  const lenis = window.Lenis && new Lenis({ autoRaf: true, anchors: { duration: 1.4 }, lerp: .09 });
   const items = window.WORK.map((w, i) => ({ ...w, i }));
   let filter = 'All', shown = items, open = 0;
 
@@ -78,6 +76,10 @@
   }) : [el('p', { textContent: 'Contact links are being added.' })]));
 
   draw();
+
+  // Starts after draw() so it measures the full page, or an early click on Contact stops short.
+  // Wheel and menu scrolling glide. Touch and keyboard stay native, and reduced motion turns it off.
+  const lenis = window.Lenis && new Lenis({ autoRaf: true, anchors: { duration: 1.4 }, lerp: .09 });
 
   // Light and a slight tilt follow the pointer across a tile.
   $('grid').addEventListener('pointermove', e => {

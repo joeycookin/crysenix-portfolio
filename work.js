@@ -15,4 +15,8 @@ window.WORK = [
 ];
 
 // Example: { label: "Discord", text: "yourname" }  or  { label: "Roblox", text: "yourname", href: "https://..." }
-window.CONTACT = [{ label: "Discord", text: "dev_jcx" }];
+window.CONTACT = [
+  { label: "Discord", text: "dev_jcx" },
+  { label: "Discord", text: "soulzen4102" },
+  { label: "Discord", text: "notdarkpyre" },
+];
