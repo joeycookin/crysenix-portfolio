@@ -1,7 +1,9 @@
 {
   const $ = id => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const COLORS = { Building: '#1e78e6', Scripting: '#ffc629', Interface: '#ff8fb2', Effects: '#e0352b', Animation: '#ff7f4a' };
+  const COLORS = { Building: '#1f4fd6', Scripting: '#123a9c', Interface: '#2c6cf0', Effects: '#0d2870', Animation: '#1a5fc4' };
+  // Wheel and menu scrolling glide. Touch and keyboard stay native, and reduced motion turns it off.
+  const lenis = window.Lenis && new Lenis({ autoRaf: true, anchors: { duration: 1.4 }, lerp: .09 });
   const items = window.WORK.map((w, i) => ({ ...w, i }));
   let filter = 'All', shown = items, open = 0;
 
@@ -34,7 +36,7 @@
         t.onclick = () => show(w);
       } else {
         t = el('div', { className: 'tile plate' }, el('span', { textContent: w.skill }));
-        t.style.setProperty('--c', COLORS[w.skill] || '#35a645');
+        t.style.setProperty('--c', COLORS[w.skill] || '#1f4fd6');
       }
       li.append(t);
       return li;
@@ -55,18 +57,18 @@
     $('box-s').textContent = w.say || '';
     $('prev').hidden = $('next').hidden = real().length < 2;
   }
-  const show = w => { fill(w); $('box').showModal(); };
+  const show = w => { fill(w); lenis?.stop(); $('box').showModal(); };
   const step = d => { const r = real(); if (r.length > 1) fill(r[(open + d + r.length) % r.length]); };
   $('prev').onclick = () => step(-1);
   $('next').onclick = () => step(1);
   $('close').onclick = () => $('box').close();
   $('box').onclick = e => { if (e.target === $('box')) $('box').close(); };
-  $('box').onclose = () => $('stage').replaceChildren();
+  $('box').onclose = () => { lenis?.start(); $('stage').replaceChildren(); };
   $('box').onkeydown = e => { if (e.target.tagName !== 'VIDEO' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) step(e.key === 'ArrowLeft' ? -1 : 1); };
 
   $('links').append(...(window.CONTACT.length ? window.CONTACT.map(c => {
     const small = el('small', { textContent: c.href ? c.label : c.label + ', click to copy' });
-    const n = el(c.href ? 'a' : 'button', { className: 'id' }, small, c.text);
+    const n = el(c.href ? 'a' : 'button', { className: 'id glass' }, small, c.text);
     if (c.href) { n.href = c.href; n.rel = 'noopener'; }
     else {
       n.type = 'button'; small.ariaLive = 'polite';
@@ -77,11 +79,26 @@
 
   draw();
 
-  // Mark the part of the page you are in.
-  const nav = [...document.querySelectorAll('nav a')];
-  const mark = new IntersectionObserver(es => es.forEach(e => {
+  // Light and a slight tilt follow the pointer across a tile.
+  $('grid').addEventListener('pointermove', e => {
+    const t = e.pointerType === 'mouse' && !calm.matches && e.target.closest('.tile');
+    if (!t) return;
+    const r = t.parentNode.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    for (const [k, v] of [['--x', x + 'px'], ['--y', y + 'px'], ['--rx', (.5 - y / r.height) * 5 + 'deg'], ['--ry', (x / r.width - .5) * 5 + 'deg']]) t.style.setProperty(k, v);
+  }, { passive: true });
+
+  // Mark the part of the page you are in, and slide the light in the menu to it.
+  const nav = [...document.querySelectorAll('nav a')], pill = document.querySelector('nav i');
+  function slide() {
+    const a = nav.find(a => a.ariaCurrent && a.offsetWidth);
+    pill.style.opacity = a ? 1 : 0;
+    if (a) { pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`; }
+  }
+  const mark = new IntersectionObserver(es => { es.forEach(e => {
     const a = nav.find(a => a.hash === '#' + e.target.id);
     e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
-  }), { rootMargin: '-45% 0px -54% 0px' });
+  }); slide(); }, { rootMargin: '-45% 0px -54% 0px' });
+  addEventListener('resize', slide);
+  document.fonts.ready.then(slide);
   nav.forEach(a => mark.observe(document.querySelector(a.hash)));
 }

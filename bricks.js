@@ -7,11 +7,13 @@ const canvas = document.getElementById('bricks');
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+const silk = v => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };   // starts and lands with no jolt
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);                                // same speed at 60 and 144 fps
 const { sin, cos, PI, abs, hypot, floor, max, min } = Math;
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
-const C = { stone: 0xefe7d6, stone2: 0xd9cfba, red: 0xe0352b, blue: 0x1e78e6, grass: 0x35a645, grass2: 0x49bd58, dirt: 0x8d5b38, dark: 0x262830, bar: 0x3a3d48, white: 0xffffff, gold: 0xffc629, skin: 0xf0b07c, hair: 0x4a2c1c, pale: 0xdceeff, cyan: 0x35c4e8, violet: 0xa06bff };
+const C = { stone: 0xdfeaff, stone2: 0xa8c4ff, red: 0x2f6bff, blue: 0x1b4be0, grass: 0x1f3f9e, grass2: 0x2a52c4, dirt: 0x182a66, dark: 0x1c2a5a, bar: 0x3457c0, white: 0xffffff, gold: 0x8fd0ff, skin: 0xc4d8ff, hair: 0x2348c8, pale: 0x20336e, cyan: 0x35c4ff, violet: 0x7f8cff, legs: 0x2b418f, eye: 0x0c1536, buy: 0x3f8cff };
 
 // ---------- shapes: lists of bricks {x,y,z,c} plus optional part, scale, flat (stud faces you) ----------
 function castle() {
@@ -59,15 +61,15 @@ function shop() {
   }
   for (let x = -8; x <= -3; x++) flat(b, x, 6, 1, C.white);
   for (const [x, y] of [[8, 7], [9, 7], [10, 7], [8, 6], [9, 6], [10, 6], [8, 5], [9, 5], [10, 5]]) flat(b, x, y, 1.2, (x === 9) !== (y === 6) ? C.red : C.white);
-  const icons = [['.###.', '#####', '#####', '.###.', C.gold], ['.#.#.', '#####', '.###.', '..#..', C.red], ['..#..', '.###.', '#####', '..#..', C.cyan]];
+  const icons = [['.###.', '#####', '#####', '.###.', C.gold], ['.#.#.', '#####', '.###.', '..#..', C.violet], ['..#..', '.###.', '#####', '..#..', C.cyan]];
   icons.forEach((ic, k) => {
     const cx = (k - 1) * 6;
     for (let r = 0; r < 4; r++) for (let q = 0; q < 5; q++) if (ic[r][q] === '#') flat(b, cx + q - 2, 3 - r, 1, ic[4], { icon: k + 1 });
-    for (let q = -2; q <= 2; q++) for (const y of [-3, -4]) flat(b, cx + q, y, 1, C.grass, { btn: k + 1 });
+    for (let q = -2; q <= 2; q++) for (const y of [-3, -4]) flat(b, cx + q, y, 1, C.buy, { btn: k + 1 });
   });
   return b;
 }
-const HOT = [0xfff6cf, 0xffd84a, 0xff9a2e, 0xff5a2b, 0xe0352b];
+const HOT = [0xf2faff, 0x9fdcff, 0x4aa8ff, 0x2f6bff, 0x4a45f0];
 function portal(n) {
   return Array.from({ length: n }, (_, i) => {
     const ring = i % 5 < 2, u = rnd();
@@ -83,11 +85,11 @@ function person() {
     }
   };
   const face = ['.....', '.e.e.', '.....', '.sss.', '.....'];
-  box('head', 5, 5, 5, (x, y, z) => z === 4 && 'es'.includes(face[4 - y][x]) ? C.dark : y === 4 || (y >= 2 && z === 0) || (y === 3 && x % 4 === 0 && z < 3) ? C.hair : C.skin);
+  box('head', 5, 5, 5, (x, y, z) => z === 4 && 'es'.includes(face[4 - y][x]) ? C.eye : y === 4 || (y >= 2 && z === 0) || (y === 3 && x % 4 === 0 && z < 3) ? C.hair : C.skin);
   box('torso', 6, 6, 3, (x, y, z) => z === 2 && (y === 3 || y === 2) && x > 1 && x < 4 ? C.gold : C.blue);
   for (const s of ['armL', 'armR']) box(s, 3, 6, 3, (x, y) => y < 2 ? C.skin : C.blue);
-  for (const s of ['legL', 'legR']) box(s, 3, 6, 3, (x, y) => y < 1 ? C.white : C.dark);
-  for (let x = -3; x <= 3; x++) for (let z = -9; z <= 9; z++) b.push({ x, y: 0, z, c: (x + z) % 2 ? C.stone : C.stone2, part: 'path' });
+  for (const s of ['legL', 'legR']) box(s, 3, 6, 3, (x, y) => y < 1 ? C.white : C.legs);
+  for (let x = -3; x <= 3; x++) for (let z = -9; z <= 9; z++) b.push({ x, y: 0, z, c: (x + z) % 2 ? C.grass : C.dirt, part: 'path' });
   return b;
 }
 
@@ -97,7 +99,7 @@ const personB = person();
 const shuffle = a => { const t = a.typed; a = a.map(v => [v.y + rnd() * 5, v]).sort((p, q) => p[0] - q[0]).map(v => v[1]); a.typed = t; return a; };
 const SHAPES = {
   castle: { b: castleB, yaw: -.62, tilt: .42, sway: .22 },
-  layers: { b: castleB, yaw: .7, tilt: .3, sway: .2, zoom: .78 },
+  layers: { b: castleB, yaw: .7, tilt: .3, sway: .2, zoom: .7 },
   code: { b: shuffle(code()), yaw: -.42, tilt: .1, sway: .1, zoom: .92 },
   shop: { b: shuffle(shop()), yaw: .36, tilt: .12, sway: .1, zoom: .92 },
   portal: { b: portal(N), yaw: -.4, tilt: .16, sway: .12 },
@@ -174,12 +176,13 @@ function start() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 1, 400), rig = new THREE.Group();
   scene.add(rig);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
-  scene.environmentIntensity = .85;
-  const sun = new THREE.DirectionalLight(0xfff3dc, 2.7);
+  scene.environmentIntensity = .62;
+  const sun = new THREE.DirectionalLight(0xeaf1ff, 2.5);
   sun.position.set(-16, 26, 24); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .04; sun.shadow.radius = 3;
   Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 5, far: 80 });
   scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x3f86ff, 5); rim.position.set(18, 10, -16); scene.add(rim);   // blue edge that lifts dark bricks off black
 
   const box = new RoundedBoxGeometry(.98, .98, .98, 1, .07), stud = new THREE.CylinderGeometry(.3, .3, .2, 14).translate(0, .58, 0);
   const parts = [box, stud].map(g => g.index ? g.toNonIndexed() : g), geo = new THREE.BufferGeometry();
@@ -188,7 +191,7 @@ function start() {
     out.set(all[0]); out.set(all[1], all[0].length);
     geo.setAttribute(k, new THREE.BufferAttribute(out, n));
   }
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .32 }), N);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .24 }), N);
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   rig.add(mesh);
@@ -198,17 +201,20 @@ function start() {
   const delay = new Float32Array(N), dir = [], off = [], vel = [];
   for (let i = 0; i < N; i++) {
     delay[i] = rnd() * .5;
-    dir.push(new V(rnd() - .5, rnd() - .3, rnd() - .2).normalize().multiplyScalar(3 + rnd() * 6));
+    dir.push(new V((rnd() - .5) * 5, 1.2 + rnd() * 2.4, 2.5 + rnd() * 4));      // lift towards the viewer, then settle
     off.push(new V()); vel.push(new V());
   }
+  // Each shape fills in as a wave from its lower left to its upper right.
+  const pv = new V(), qv = new THREE.Quaternion(), wave = {};
+  for (const k in SHAPES) wave[k] = Float32Array.from(delay, (d, i) => pose(k, i, 0, pv, qv) ? clamp((pv.x * .8 + pv.y + 14) / 28) * .4 + d * .2 : d);
   let loose = false;
 
   const secs = [...document.querySelectorAll('[data-shape]')];
   const last = secs.length - 1;
-  let W, H, tops = [], phone, dist;
+  let W, H, tops = [], phone, dist, sharp = 2, slow = 0, seen = 0;
   function measure() {
     W = innerWidth; H = canvas.clientHeight; phone = W <= 820;
-    renderer.setPixelRatio(min(devicePixelRatio, phone ? 1.5 : 1.75));
+    renderer.setPixelRatio(min(devicePixelRatio, phone ? 1.5 : 1.75, sharp));
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     const room = phone ? min(H * .5, W * .98) : min(H * .86, W * .5);   // pixels the build may fill
@@ -225,59 +231,78 @@ function start() {
     let k = 0;
     while (k < last - 1 && mid > c[k + 1]) k++;
     let p = clamp((mid - c[k]) / (c[k + 1] - c[k]));
-    p = calm.matches ? +(p > .5) : clamp((p - .26) / .48);
-    return [k, p];
+    p = calm.matches ? +(p > .5) : clamp((p - .2) / .6);
+    return k + p;
   }
 
   const pa = new V(), pb = new V(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qs = new THREE.Quaternion(), m = new THREE.Matrix4(), sc = new V(), col = new THREE.Color(), axis = new V();
-  let dirty = true, born = null, prev = 0, clock = 0, mx = 0, my = 0, lx = 0, ly = 0, colorKey = '';
+  let dirty = true, prev = 0, clock = 0, mx = 0, my = 0, lx = 0, ly = 0, colorKey = '', pos = null, introT = 0, over = 0, near = 0, px = 0, py = 0;
+  const inv = new THREE.Matrix4(), ro = new V(), rd = new V(), w = new V();
 
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = min((now - prev) / 1000, .04); prev = now;
+    const gap = (now - prev) / 1000, dt = min(gap, .04); prev = now;
 
-    // The canvas leaves with the last skill and comes back with the contact section.
-    const y = scrollY, leave = tops[last - 1][0] + tops[last - 1][1] - y - H, back = tops[last][0] - y;
-    const shift = leave >= 0 ? 0 : back >= H || -leave < back ? leave : back;
-    if (abs(shift) >= H) { canvas.style.visibility = 'hidden'; return; }
-    canvas.style.visibility = ''; canvas.style.transform = `translateY(${shift}px)`;
+    // The bricks fade out as the gallery arrives and fade back in for the contact section.
+    const y = scrollY, end = tops[last - 1][0] + tops[last - 1][1] - y, back = tops[last][0] - y;
+    const show = max(smooth((end / H - .5) / .45), smooth((.72 - back / H) / .5));
+    canvas.style.opacity = show;
+    canvas.style.visibility = show ? '' : 'hidden';
+    if (!show) { pos = null; return; }
     if (calm.matches && !dirty) return;
     dirty = false;
     if (!calm.matches) clock += dt;
 
-    born ??= now;
-    const intro = calm.matches || y > H ? 1 : clamp((now - born) / 2300);
-    const [k, p] = where(), A = secs[k].dataset.shape, B = secs[k + 1].dataset.shape, sa = SHAPES[A], sb = SHAPES[B], e = smooth(p);
+    // Weak graphics chips get a slightly softer picture instead of a choppy one.
+    // ponytail: only steps down, and a 30 fps cap also triggers it. Measure GPU time if that ever matters.
+    if (gap < .1 && introT > 2.8) { slow += gap; if (++seen === 90) { if (slow / seen > .024 && sharp > 1) { sharp = max(1, min(sharp, renderer.getPixelRatio()) - .25); measure(); } slow = seen = 0; } }
+
+    introT = calm.matches || y > H ? 9 : introT + min(gap, .1);
+    const intro = clamp(introT / 2.8), goal = where();
+    pos = pos === null || calm.matches || abs(goal - pos) < 1e-3 ? goal : pos + (goal - pos) * ease(7, dt);
+    const k = min(floor(pos), last - 1), p = pos - k, A = secs[k].dataset.shape, B = secs[k + 1].dataset.shape, sa = SHAPES[A], sb = SHAPES[B], e = smooth(p);
     const mix = (f, d = 0) => (sa[f] ?? d) + ((sb[f] ?? d) - (sa[f] ?? d)) * e;
-    lx += (mx - lx) * .06; ly += (my - ly) * .06;
+    lx += (mx - lx) * ease(3.5, dt); ly += (my - ly) * ease(3.5, dt);
     rig.rotation.set(mix('tilt') + ly * .12, mix('yaw') + (calm.matches ? 0 : sin(clock * .45) * mix('sway')) + lx * .22, 0);
     rig.scale.setScalar(mix('zoom', 1));
+
+    // Bricks part around the pointer. The pointer itself is eased, so the gap glides with it.
+    px += (mx - px) * ease(9, dt); py += (my - py) * ease(9, dt); near += ((now < over ? 1 : 0) - near) * ease(4, dt);
+    if (near > .002) {
+      rig.updateMatrixWorld(); camera.updateMatrixWorld(); ray.setFromCamera({ x: px, y: -py }, camera); inv.copy(rig.matrixWorld).invert();
+      ro.copy(ray.ray.origin).applyMatrix4(inv); rd.copy(ray.ray.direction).transformDirection(inv);
+    }
 
     const key = A + (p === 0 ? 0 : p === 1 ? 1 : now), paint = key !== colorKey; colorKey = key;
     let energy = 0;
     for (let i = 0; i < N; i++) {
-      const g = p <= 0 ? 0 : p >= 1 ? 1 : smooth((p - delay[i]) / .5);
+      const g = p <= 0 ? 0 : p >= 1 ? 1 : silk((p - wave[B][i]) / .4);
       let s;
       if (g <= 0) { s = pose(A, i, clock, pa, qa); }
       else if (g >= 1) { s = pose(B, i, clock, pa, qa); }
       else {
         const s0 = pose(A, i, clock, pa, qa), s1 = pose(B, i, clock, pb, qb), bow = sin(PI * g);
         if (!s0) pa.copy(pb); if (!s1) pb.copy(pa);      // bricks not in one shape grow or shrink in place
-        pa.lerp(pb, g).addScaledVector(dir[i], bow * (A === 'castle' ? .0 : 1));
+        pa.lerp(pb, g).addScaledVector(dir[i], bow * (B === 'layers' ? 0 : 1));
         qa.slerp(qb, g);
-        if (A !== 'castle') qa.multiply(qs.setFromAxisAngle(axis.copy(dir[i]).normalize(), bow * 2.4));
+        if (B !== 'layers') qa.multiply(qs.setFromAxisAngle(axis.copy(dir[i]).normalize(), bow * 1.5));
         s = s0 + (s1 - s0) * g;
       }
       if (intro < 1) {                                      // built from the ground up on arrival
-        const h = (castleB[i].y + 7) / 17, f = clamp((intro - h * .62 - delay[i] * .16) / .3), u = 1 - f;
-        pa.y += u * u * u * 26; pa.x += dir[i].x * u * u; s *= f > 0 ? min(1, f * 5) : 0;
-        qa.multiply(qs.setFromAxisAngle(axis.copy(dir[i]).normalize(), u * u * 3));
+        const h = (castleB[i].y + 7) / 17, f = clamp((intro - h * .52 - delay[i] * .16) / .4), u = 1 - f;
+        pa.y += u * u * u * 15; pa.x += dir[i].x * u * u; s *= smooth(f * 2.2);
+        qa.multiply(qs.setFromAxisAngle(axis.copy(dir[i]).normalize(), u * u * 2));
       }
       if (loose) {
         const o = off[i], v = vel[i];
-        v.addScaledVector(o, -11 * dt).multiplyScalar(1 - 2.6 * dt); o.addScaledVector(v, dt);
+        v.addScaledVector(o, -13 * dt).multiplyScalar(Math.exp(-4.4 * dt)); o.addScaledVector(v, dt);
         const l = o.length(); energy = max(energy, l + v.length());
         pa.add(o); qa.multiply(qs.setFromAxisAngle(axis.copy(dir[i]).normalize(), l * .35));
+      }
+      if (near > .002) {
+        w.copy(pa).sub(ro); w.addScaledVector(rd, -w.dot(rd));
+        const d = w.length(), f = near * smooth(1 - d / 4.2);
+        if (f > 0) { pa.addScaledVector(w, f * 1.1 / (d + .5)).addScaledVector(rd, -f * 1.5); qa.multiply(qs.setFromAxisAngle(axis.copy(dir[i]).normalize(), f * .55)); }
       }
       mesh.setMatrixAt(i, m.compose(pa, qa, sc.setScalar(max(s, .0001))));
       if (paint) mesh.setColorAt(i, col.copy(colors[A][i]).lerp(colors[B][i], g));
@@ -304,12 +329,13 @@ function start() {
   if (!calm.matches) {
     const btn = document.getElementById('smash');
     btn.hidden = false;
-    btn.onclick = () => { const p = new V(1, -1, 5).project(camera); smash(p.x, p.y, 44); };
+    btn.onclick = () => { const p = new V(1, -1, 5).project(camera); smash(p.x, p.y, 62); };
     addEventListener('click', e => {
       if (e.target.closest('a,button,dialog,.work,header') || canvas.style.visibility) return;
-      smash(e.clientX / W * 2 - 1, 1 - (e.clientY - canvas.getBoundingClientRect().top) / H * 2, 36);
+      smash(e.clientX / W * 2 - 1, 1 - (e.clientY - canvas.getBoundingClientRect().top) / H * 2, 50);
     });
-    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; } }, { passive: true });
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; if (near < .01) { px = mx; py = my; } over = performance.now() + 1100; } }, { passive: true });   // the gap closes once the pointer rests
+    document.documentElement.addEventListener('pointerleave', () => { over = 0; });
   }
 
   addEventListener('scroll', () => { dirty = true; }, { passive: true });
@@ -317,5 +343,5 @@ function start() {
   new ResizeObserver(measure).observe(document.body);
   addEventListener('resize', measure);
   measure();
-  requestAnimationFrame(frame);
+  renderer.compileAsync(scene, camera).then(() => requestAnimationFrame(frame));   // build starts once the graphics are ready
 }

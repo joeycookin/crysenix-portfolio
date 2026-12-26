@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crysenix, Roblox developer</title>
-<meta name="claude:search" content="A Roblox developer portfolio with a live 3D scene. One pile of studded bricks builds a castle, then rebuilds itself into a code window, a shop menu, a portal and a running character as you scroll. Bright flat colour bands, heavy type, a gallery with filters, and a castle you can smash.">
+<meta name="claude:search" content="A Roblox developer portfolio in black and blue glass with a live 3D scene. One pile of studded bricks builds a castle, then rebuilds itself into a code window, a shop menu, a portal and a running character as you scroll. Bricks part around the pointer, a glass menu bar follows the section, and there is a filterable gallery.">
 <meta name="description" content="Roblox portfolio: building, scripting, interface, effects and animation.">
-<meta name="theme-color" content="#ffc629">
+<meta name="theme-color" content="#04060e">
 <meta property="og:title" content="Crysenix, Roblox developer">
 <meta property="og:description" content="Building, scripting, interface, effects and animation for Roblox games.">
 <meta property="og:type" content="website">
@@ -21,13 +21,21 @@
 <body>
 <a class="skip" href="#work">Skip to the work</a>
 
-<header>
-  <a class="brand" href="#top">Crysenix</a>
+<div class="sky" aria-hidden="true"><i></i></div>
+
+<header class="glass">
+  <a class="brand" href="#top"><img src="icon.svg" alt="" width="32" height="32"><span>Crysenix</span></a>
   <nav aria-label="Main">
-    <a href="#skills">Skills</a>
+    <i aria-hidden="true"></i>
+    <a class="few" href="#skills">Skills</a>
+    <a class="many" href="#building">Building</a>
+    <a class="many" href="#scripting">Scripting</a>
+    <a class="many" href="#interface">Interface</a>
+    <a class="many" href="#effects">Effects</a>
+    <a class="many" href="#animation">Animation</a>
     <a href="#work">Work</a>
-    <a href="#contact">Contact</a>
   </nav>
+  <a class="btn" href="#contact">Contact</a>
 </header>
 
 <canvas id="bricks" aria-hidden="true"></canvas>
@@ -35,7 +43,7 @@
 <main>
   <section id="top" class="hero" data-shape="castle">
     <div class="copy">
-      <h1>Crysenix builds Roblox games</h1>
+      <h1><span style="--i:0">Crysenix</span> <span style="--i:1">builds</span> <span style="--i:2">Roblox</span> <span style="--i:3">games</span></h1>
       <p>Building, scripting, interface, effects and animation.</p>
       <div class="row">
         <a class="btn" href="#work">See the work</a>
@@ -45,32 +53,32 @@
   </section>
 
   <div id="skills">
-    <section class="step sky" data-shape="layers">
-      <div class="copy">
+    <section class="step" id="building" data-shape="layers">
+      <div class="copy glass">
         <h2>Building</h2>
         <p>Props, buildings and whole maps, modelled in Blender and put together in Studio.</p>
       </div>
     </section>
-    <section class="step paper" data-shape="code">
-      <div class="copy">
+    <section class="step" id="scripting" data-shape="code">
+      <div class="copy glass">
         <h2>Scripting</h2>
         <p>Game systems in Luau: rounds, shops, saved progress, and rules the server checks.</p>
       </div>
     </section>
-    <section class="step pink" data-shape="shop">
-      <div class="copy">
+    <section class="step" id="interface" data-shape="shop">
+      <div class="copy glass">
         <h2>Interface</h2>
         <p>Menus, shops and HUDs with big readable buttons that fit a phone and a monitor.</p>
       </div>
     </section>
-    <section class="step night" data-shape="portal">
-      <div class="copy">
+    <section class="step" id="effects" data-shape="portal">
+      <div class="copy glass">
         <h2>Effects</h2>
         <p>Impacts, slashes, auras and portals, timed so every hit feels like a hit.</p>
       </div>
     </section>
-    <section class="step orange" data-shape="run">
-      <div class="copy">
+    <section class="step" id="animation" data-shape="run">
+      <div class="copy glass">
         <h2>Animation</h2>
         <p>Runs, attacks and emotes with weight in them, on R6, R15 and custom rigs.</p>
       </div>
@@ -80,7 +88,7 @@
   <section id="work" class="work" aria-labelledby="work-h">
     <div class="work-head">
       <h2 id="work-h">Work</h2>
-      <div class="filters" id="filters" role="group" aria-label="Filter work by skill"></div>
+      <div class="filters glass" id="filters" role="group" aria-label="Filter work by skill"></div>
     </div>
     <ul class="grid" id="grid"></ul>
     <p class="note" id="note" hidden>New pieces are being added to the empty plates.</p>
@@ -108,6 +116,7 @@
   </div>
 </dialog>
 
+<script src="vendor/lenis.min.js"></script>
 <script src="work.js"></script>
 <script src="gallery.js"></script>
 <script type="module" src="bricks.js"></script>
