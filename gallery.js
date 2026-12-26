@@ -65,8 +65,13 @@
   $('box').onkeydown = e => { if (e.target.tagName !== 'VIDEO' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) step(e.key === 'ArrowLeft' ? -1 : 1); };
 
   $('links').append(...(window.CONTACT.length ? window.CONTACT.map(c => {
-    const n = el(c.href ? 'a' : 'div', { className: 'id' }, el('small', { textContent: c.label }), c.text);
+    const small = el('small', { textContent: c.href ? c.label : c.label + ', click to copy' });
+    const n = el(c.href ? 'a' : 'button', { className: 'id' }, small, c.text);
     if (c.href) { n.href = c.href; n.rel = 'noopener'; }
+    else {
+      n.type = 'button'; small.ariaLive = 'polite';
+      n.onclick = () => navigator.clipboard.writeText(c.text).then(() => { small.textContent = 'Copied'; }, () => { small.textContent = c.label + ', select to copy'; getSelection().selectAllChildren(n); });
+    }
     return n;
   }) : [el('p', { textContent: 'Contact links are being added.' })]));
 

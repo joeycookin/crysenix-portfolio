@@ -77,8 +77,9 @@ nav a[aria-current]{background:var(--ink);color:#fff}
 .contact{min-height:110svh;background:var(--gold);padding:0 var(--gut);display:flex;flex-direction:column;justify-content:center;position:static}
 .contact .copy{margin:auto 0}
 #links{margin-top:1.8rem;display:flex;flex-wrap:wrap;gap:12px}
-#links .id{background:#fff;border-radius:14px;padding:12px 18px;font-weight:800;font-size:1.1rem;text-decoration:none}
+#links .id{appearance:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer;user-select:text;background:#fff;border-radius:14px;padding:12px 18px;font-weight:800;font-size:1.1rem;text-decoration:none}
 #links .id small{display:block;font-weight:600;font-size:.85rem;color:#5c5340}
+#links .id{transition:background .2s}#links .id:hover{background:#fff7de}
 #links p{margin:0}
 footer{position:relative;padding:22px 0;font-size:.9rem}
 
